@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Whisperer</title>
+    <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+
+<header>
+    <div class="header-top">
+        <h1>Application Whisperer</h1>
+        <div class="status-dot" id="statusDot" title="Checking backend..."></div>
+    </div>
+    <select id="modelSelect" class="model-select">
+        <option>Loading models...</option>
+    </select>
+</header>
+
+<nav class="tabs">
+    <button class="tab-btn active" data-tab="resume">Resume</button>
+    <button class="tab-btn" data-tab="analyze">Analyze</button>
+    <button class="tab-btn" data-tab="cover-letter">Cover Letter</button>
+    <button class="tab-btn" data-tab="bullets">Bullets</button>
+    <button class="tab-btn" data-tab="interview">Interview</button>
+    <button class="tab-btn" data-tab="tracker">Tracker</button>
+</nav>
+
+<main>
+
+    <!-- ── Resume ── -->
+    <div class="tab-content active" id="tab-resume">
+        <div class="section">
+            <h2>Your Resume</h2>
+            <div class="upload-row">
+                <input type="file" id="resumeFile" accept=".pdf,.txt" hidden>
+                <button class="btn-secondary" onclick="document.getElementById('resumeFile').click()">
+                    Upload PDF / TXT
+                </button>
+                <span class="hint-inline">or paste below</span>
+            </div>
+            <div id="uploadStatus" class="status-msg"></div>
+            <textarea id="resumeText" placeholder="Paste your full resume text here..." rows="14"></textarea>
+            <div class="btn-row mt-8">
+                <button class="btn-primary" id="saveResumeBtn">Save Resume</button>
+                <button class="btn-ghost" id="clearResumeBtn">Clear</button>
+            </div>
+            <div id="resumeStatus" class="status-msg mt-4"></div>
+        </div>
+    </div>
+
+    <!-- ── Analyze ── -->
+    <div class="tab-content" id="tab-analyze">
+        <div class="section">
+            <h2>Job Description</h2>
+            <div class="btn-row mb-8">
+                <button class="btn-secondary" id="extractJdBtn">⚡ Extract from Page</button>
+                <button class="btn-ghost" id="clearJdBtn">Clear</button>
+            </div>
+            <textarea id="jdText" placeholder="Job description will appear here after extraction, or paste it manually..." rows="8"></textarea>
+            <div id="jdStatus" class="status-msg mt-4"></div>
+        </div>
+        <div class="section">
+            <button class="btn-primary full-width" id="analyzeBtn">Analyze Match</button>
+        </div>
+        <div id="analyzeResult" class="result-box hidden">
+            <div class="result-header">
+                <span>Match Analysis</span>
+                <button class="btn-copy" onclick="copyResult('analyzeResultText')">Copy</button>
+            </div>
+            <div id="analyzeResultText" class="result-content"></div>
+        </div>
+    </div>
+
+    <!-- ── Cover Letter ── -->
+    <div class="tab-content" id="tab-cover-letter">
+        <div class="section">
+            <h2>Cover Letter Generator</h2>
+            <div id="cl-jd-status" class="jd-indicator no-jd mb-8">⚠ No job description — extract one in the Analyze tab</div>
+            <input type="text" id="companyName" class="text-input" placeholder="Company name (optional)">
+            <button class="btn-primary full-width mt-8" id="generateClBtn">Generate Cover Letter</button>
+        </div>
+        <div id="clResult" class="result-box hidden">
+            <div class="result-header">
+                <span>Cover Letter</span>
+                <button class="btn-copy" onclick="copyResult('clResultText')">Copy</button>
+            </div>
+            <div id="clResultText" class="result-content"></div>
+        </div>
+    </div>
+
+    <!-- ── Bullet Rewriter ── -->
+    <div class="tab-content" id="tab-bullets">
+        <div class="section">
+            <h2>Bullet Rewriter</h2>
+            <div id="bullets-jd-status" class="jd-indicator no-jd mb-8">⚠ No job description — extract one in the Analyze tab</div>
+            <p class="hint">Paste the resume bullets you want to optimize for this job:</p>
+            <textarea id="bulletsText" placeholder="• Led a team of 5 engineers to deliver X&#10;• Reduced deployment time by implementing Y&#10;• Managed client relationships for Z accounts" rows="7"></textarea>
+            <button class="btn-primary full-width mt-8" id="rewriteBtn">Rewrite Bullets</button>
+        </div>
+        <div id="bulletsResult" class="result-box hidden">
+            <div class="result-header">
+                <span>Rewritten Bullets</span>
+                <button class="btn-copy" onclick="copyResult('bulletsResultText')">Copy</button>
+            </div>
+            <div id="bulletsResultText" class="result-content"></div>
+        </div>
+    </div>
+
+    <!-- ── Interview ── -->
+    <div class="tab-content" id="tab-interview">
+        <div class="section">
+            <h2>Interview Prep</h2>
+            <div id="interview-jd-status" class="jd-indicator no-jd mb-8">⚠ No job description — extract one in the Analyze tab</div>
+            <p class="hint">Generates predicted technical, behavioral, and resume-specific interview questions based on this job and your resume.</p>
+            <button class="btn-primary full-width mt-8" id="interviewBtn">Generate Questions</button>
+        </div>
+        <div id="interviewResult" class="result-box hidden">
+            <div class="result-header">
+                <span>Interview Questions</span>
+                <button class="btn-copy" onclick="copyResult('interviewResultText')">Copy</button>
+            </div>
+            <div id="interviewResultText" class="result-content"></div>
+        </div>
+    </div>
+
+    <!-- ── Tracker ── -->
+    <div class="tab-content" id="tab-tracker">
+        <div class="section">
+            <div class="tracker-header">
+                <h2>Application Tracker</h2>
+                <button class="btn-secondary" id="saveJobBtn">+ Save Job</button>
+            </div>
+            <div id="trackerList">
+                <p class="empty-state">No saved applications yet.<br>Analyze a job and save it here.</p>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <p id="loadingMsg">Working...</p>
+</div>
+
+<script src="sidepanel.js"></script>
+</body>
+</html>
