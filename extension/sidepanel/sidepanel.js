@@ -391,8 +391,23 @@ function hideLoading() {
 function showStatus(id, msg, type) {
     const el = document.getElementById(id);
     if (!el) return;
-    el.textContent = msg;
     el.className = `status-msg${type ? ' ' + type : ''}`;
+    el.innerHTML = '';
+    if (!msg) return;
+
+    const text = document.createElement('span');
+    text.textContent = msg;
+    el.appendChild(text);
+
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'status-close';
+    closeBtn.textContent = '×';
+    closeBtn.setAttribute('aria-label', 'Dismiss');
+    closeBtn.addEventListener('click', () => {
+        el.innerHTML = '';
+        el.className = 'status-msg';
+    });
+    el.appendChild(closeBtn);
 }
 
 function showResult(boxId, textId, content) {
