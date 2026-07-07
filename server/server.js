@@ -131,16 +131,23 @@ ${resumeText}
 Job Description:
 ${jobDescription}
 
-Provide a structured analysis with these sections:
-1. MATCH SCORE — Estimate a 0–100 ATS compatibility score with reasoning.
-2. EXPERIENCE FIT — Infer the candidate's approximate total years of experience (YOE) from their resume. State the years of experience required or implied by the JD (look for explicit requirements like "5+ years" and infer from seniority level/title). Flag if there is an over- or under-qualification gap and how significant it is.
-3. STRENGTHS — Skills/experience that strongly align. Be specific.
-4. GAPS — Required skills or keywords missing from the resume.
-5. REMOVE / DEPRIORITIZE — Things that don't add value for this role.
-6. RECOMMENDED ADDITIONS — Concrete bullet points or phrases to add.
-7. KEYWORDS TO INCORPORATE — Exact terms from the JD to weave in.
+Start your response with a single line in this exact format:
+SCORE: [X]/100 — [one-sentence verdict]
 
-Be direct and actionable. Use plain text with clear section headers.`;
+Then provide the following sections:
+1. EXPERIENCE FIT — Infer the candidate's approximate total years of experience (YOE) from their resume. State the years of experience required or implied by the JD (look for explicit requirements like "5+ years" and infer from seniority level/title). Flag if there is an over- or under-qualification gap and how significant it is.
+2. STRENGTHS — Skills/experience that strongly align. Be specific. Only reference skills that appear explicitly in the resume or JD — do not infer or assume unstated skills.
+3. GAPS — Required skills or keywords missing from the resume. Only list gaps that are explicitly stated or clearly implied by the JD.
+4. REMOVE / DEPRIORITIZE — Things that don't add value for this role.
+5. RECOMMENDED ADDITIONS — Concrete bullet points or phrases to add.
+6. KEYWORDS TO INCORPORATE — Exact terms from the JD to weave in.
+7. QUICK WINS — The 3 highest-impact changes the candidate can make in under 30 minutes (e.g. add a keyword, reorder a bullet, rename a section title).
+
+Rules:
+- Every sentence must be specific to this resume and this job description.
+- Do not include generic career advice, motivational statements, or padding.
+- If the JD does not specify something, say so rather than guessing.
+- Use plain text with clear section headers.`;
 }
 
 function buildCoverLetterPrompt(resumeText, jobDescription, companyName) {
@@ -153,15 +160,19 @@ Job Description:
 ${jobDescription}
 ${companyName ? `\nCompany: ${companyName}` : ''}
 
-Write a compelling, personalized cover letter that:
-- Opens with a strong hook (not "I am writing to apply for...")
+Write a compelling, personalized cover letter (target 250–350 words) that:
+- Opens with a strong hook. ${companyName ? `Reference something specific about ${companyName} — its mission, a known product, or a challenge in its space.` : 'Do not open with a generic line.'}
 - Connects specific resume achievements to the job requirements
 - Uses keywords from the job description naturally
-- Matches the seniority tone of the role (e.g. senior roles should project leadership/ownership; junior roles should project eagerness and growth)
+- Matches the seniority tone of the role (senior roles should project leadership/ownership; junior roles should project eagerness and growth)
 - If the candidate's YOE is lower than required, briefly address it with confidence — reframe as high-impact experience over volume
-- Shows genuine enthusiasm for the role/company
 - Closes with a confident call to action
-- Is 3–4 paragraphs, professional but not stiff
+
+Never use: "I am writing to apply", "I am a passionate", "I would be a great fit",
+"I am excited to", "leverage my skills", "team player", "results-driven", "dynamic".
+
+Do not include generic statements. Every sentence must be specific to this resume and this job.
+If the JD does not specify something about the company, do not invent it.
 
 Output only the cover letter text, no extra commentary.`;
 }
@@ -176,13 +187,18 @@ ${resumeText ? `\nCandidate's full resume context:\n${resumeText}` : ''}
 Current resume bullets to rewrite:
 ${bullets}
 
-Rewrite each bullet to:
+For each bullet, output in this exact format:
+ORIGINAL: [original bullet text]
+REWRITTEN: [improved bullet]
+CHANGE: [one sentence explaining the key improvement made]
+
+Rules for rewriting:
 - Use strong action verbs
 - Incorporate keywords and terminology from the JD
-- Quantify impact where possible (add placeholders like [X%] if data is missing)
-- Match the seniority level and tone of the JD — infer the expected level (junior/mid/senior/staff/principal) from the JD title and requirements, then calibrate language accordingly (e.g. senior roles should emphasise ownership, scale, and cross-functional impact)
-
-Return the rewritten bullets in a numbered list. Keep one rewritten bullet per original.`;
+- Quantify impact where a real metric could exist — add a [METRIC: describe what to fill in] placeholder and note what the candidate should measure. If quantification genuinely does not apply to the bullet, do not force it.
+- Match the seniority level of the JD — infer the expected level (junior/mid/senior/staff/principal) from the title and requirements, then calibrate language accordingly (senior roles should emphasise ownership, scale, and cross-functional impact)
+- Only reference skills that appear in the resume or JD — do not invent new claims
+- Do not pad with generic phrases. Every word must add value.`;
 }
 
 function buildInterviewQuestionsPrompt(resumeText, jobDescription) {
@@ -192,10 +208,8 @@ ${resumeText ? `\nCandidate's Resume:\n${resumeText}` : ''}
 Job Description:
 ${jobDescription}
 
-First, infer:
-- The candidate's approximate total years of experience from their resume.
-- The seniority level expected by the JD (junior / mid / senior / staff / principal / manager).
-- Whether there is an experience gap, and if so, flag it briefly.
+First, output a single bracketed context line in this exact format:
+[Candidate: ~X YOE | Role: [seniority level] | Gap: [None / Minor / Moderate / Significant over- or under-qualification]]
 
 Then generate 15 interview questions this candidate is likely to face, organized into:
 
@@ -211,7 +225,14 @@ Questions about gaps, transitions, or notable items in this specific resume.
 CULTURE / MOTIVATION (2 questions)
 Questions about fit and motivation for this specific role/company.
 
-For each question, add a one-line tip on how to approach the answer.`;
+For each question output:
+Q: [question]
+Approach: [2–3 sentence answer skeleton — the key points to hit, not a full script]
+
+Rules:
+- Every question must be specific to this resume and JD — no generic filler questions.
+- Do not include generic interview advice or padding.
+- If the JD does not specify something, do not invent it.`;
 }
 
 // ── Routes ────────────────────────────────────────────────────────────────────
