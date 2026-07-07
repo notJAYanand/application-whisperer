@@ -133,11 +133,12 @@ ${jobDescription}
 
 Provide a structured analysis with these sections:
 1. MATCH SCORE — Estimate a 0–100 ATS compatibility score with reasoning.
-2. STRENGTHS — Skills/experience that strongly align. Be specific.
-3. GAPS — Required skills or keywords missing from the resume.
-4. REMOVE / DEPRIORITIZE — Things that don't add value for this role.
-5. RECOMMENDED ADDITIONS — Concrete bullet points or phrases to add.
-6. KEYWORDS TO INCORPORATE — Exact terms from the JD to weave in.
+2. EXPERIENCE FIT — Infer the candidate's approximate total years of experience (YOE) from their resume. State the years of experience required or implied by the JD (look for explicit requirements like "5+ years" and infer from seniority level/title). Flag if there is an over- or under-qualification gap and how significant it is.
+3. STRENGTHS — Skills/experience that strongly align. Be specific.
+4. GAPS — Required skills or keywords missing from the resume.
+5. REMOVE / DEPRIORITIZE — Things that don't add value for this role.
+6. RECOMMENDED ADDITIONS — Concrete bullet points or phrases to add.
+7. KEYWORDS TO INCORPORATE — Exact terms from the JD to weave in.
 
 Be direct and actionable. Use plain text with clear section headers.`;
 }
@@ -156,6 +157,8 @@ Write a compelling, personalized cover letter that:
 - Opens with a strong hook (not "I am writing to apply for...")
 - Connects specific resume achievements to the job requirements
 - Uses keywords from the job description naturally
+- Matches the seniority tone of the role (e.g. senior roles should project leadership/ownership; junior roles should project eagerness and growth)
+- If the candidate's YOE is lower than required, briefly address it with confidence — reframe as high-impact experience over volume
 - Shows genuine enthusiasm for the role/company
 - Closes with a confident call to action
 - Is 3–4 paragraphs, professional but not stiff
@@ -177,7 +180,7 @@ Rewrite each bullet to:
 - Use strong action verbs
 - Incorporate keywords and terminology from the JD
 - Quantify impact where possible (add placeholders like [X%] if data is missing)
-- Match the seniority level and tone of the job description
+- Match the seniority level and tone of the JD — infer the expected level (junior/mid/senior/staff/principal) from the JD title and requirements, then calibrate language accordingly (e.g. senior roles should emphasise ownership, scale, and cross-functional impact)
 
 Return the rewritten bullets in a numbered list. Keep one rewritten bullet per original.`;
 }
@@ -189,13 +192,18 @@ ${resumeText ? `\nCandidate's Resume:\n${resumeText}` : ''}
 Job Description:
 ${jobDescription}
 
-Generate 15 interview questions this candidate is likely to face, organized into:
+First, infer:
+- The candidate's approximate total years of experience from their resume.
+- The seniority level expected by the JD (junior / mid / senior / staff / principal / manager).
+- Whether there is an experience gap, and if so, flag it briefly.
+
+Then generate 15 interview questions this candidate is likely to face, organized into:
 
 TECHNICAL / ROLE-SPECIFIC (5 questions)
-Questions directly testing skills mentioned in the JD.
+Questions directly testing skills mentioned in the JD. Calibrate difficulty to the JD's seniority level.
 
 BEHAVIORAL (5 questions)
-STAR-format questions based on responsibilities in the JD.
+STAR-format questions based on responsibilities in the JD. If the candidate appears under-qualified in YOE, include at least one question probing how they handle scope or scale beyond their experience.
 
 RESUME-SPECIFIC (3 questions)
 Questions about gaps, transitions, or notable items in this specific resume.

@@ -258,9 +258,10 @@ textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 
 /* ── Status / hint messages ─────────────────────────────────────────────────── */
 
 .status-msg {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    column-gap: 4px;
     font-size: 11px;
     color: var(--text-muted);
     min-height: 16px;
@@ -278,9 +279,8 @@ textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 
     color: inherit;
     opacity: 0.5;
     padding: 0 2px;
-    margin-left: auto;
-    flex-shrink: 0;
     font-family: inherit;
+    /* always stays in its own grid column — never hidden */
 }
 .status-close:hover { opacity: 1; }
 
