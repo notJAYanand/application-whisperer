@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     ]);
 
     checkBackendHealth();
+    setupGlobalDelegation();
     setupTabs();
     setupResumeTab();
     setupAnalyzeTab();
@@ -26,6 +27,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     setupInterviewTab();
     setupTrackerTab();
 });
+
+// ── Global event delegation (replaces inline onclick — blocked by MV3 CSP) ───
+
+function setupGlobalDelegation() {
+    // Copy buttons use data-copy-target instead of onclick
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-copy-target]');
+        if (btn) copyResult(btn.dataset.copyTarget);
+    });
+}
 
 // ── Backend health ────────────────────────────────────────────────────────────
 
@@ -120,6 +131,10 @@ function setupTabs() {
 // ── Resume tab ────────────────────────────────────────────────────────────────
 
 function setupResumeTab() {
+    document.getElementById('uploadResumeBtn').addEventListener('click', () => {
+        document.getElementById('resumeFile').click();
+    });
+
     document.getElementById('resumeFile').addEventListener('change', async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -281,6 +296,14 @@ function setupInterviewTab() {
 const STATUS_CYCLE = ['saved', 'applied', 'interview', 'offer', 'rejected'];
 
 function setupTrackerTab() {
+    document.getElementById('trackerList').addEventListener('click', async (e) => {
+        const el = e.target.closest('[data-action]');
+        if (!el) return;
+        const index = parseInt(el.dataset.index, 10);
+        if (el.dataset.action === 'cycle-status') await cycleJobStatus(index);
+        if (el.dataset.action === 'delete-job')   await deleteJob(index);
+    });
+
     document.getElementById('saveJobBtn').addEventListener('click', async () => {
         if (!currentJD) { alert('No job description to save. Go to the Analyze tab first.'); return; }
 
@@ -328,14 +351,14 @@ function renderTracker(jobs) {
             </div>
             <div class="tracker-item-actions">
                 <span class="status-badge ${esc(job.status)}" title="Click to advance status"
-                      onclick="cycleJobStatus(${i})">${esc(job.status)}</span>
-                <button class="btn-ghost tracker-btn-sm" onclick="deleteJob(${i})">Remove</button>
+                      data-action="cycle-status" data-index="${i}">${esc(job.status)}</span>
+                <button class="btn-ghost tracker-btn-sm" data-action="delete-job" data-index="${i}">Remove</button>
             </div>
         </div>
     `).join('');
 }
 
-window.cycleJobStatus = async (index) => {
+async function cycleJobStatus(index) {
     const data = await chrome.storage.local.get('trackerJobs');
     const jobs = data.trackerJobs || [];
     if (!jobs[index]) return;
@@ -343,16 +366,16 @@ window.cycleJobStatus = async (index) => {
     jobs[index].status = STATUS_CYCLE[(STATUS_CYCLE.indexOf(current) + 1) % STATUS_CYCLE.length];
     await chrome.storage.local.set({ trackerJobs: jobs });
     renderTracker(jobs);
-};
+}
 
-window.deleteJob = async (index) => {
+async function deleteJob(index) {
     if (!confirm('Remove this application from the tracker?')) return;
     const data = await chrome.storage.local.get('trackerJobs');
     const jobs = data.trackerJobs || [];
     jobs.splice(index, 1);
     await chrome.storage.local.set({ trackerJobs: jobs });
     renderTracker(jobs);
-};
+}
 
 // ── UI helpers ────────────────────────────────────────────────────────────────
 
@@ -381,7 +404,7 @@ function showResult(boxId, textId, content) {
     box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-window.copyResult = (textId) => {
+function copyResult(textId) {
     const textEl = document.getElementById(textId);
     if (!textEl) return;
     navigator.clipboard.writeText(textEl.textContent).then(() => {
@@ -391,7 +414,7 @@ window.copyResult = (textId) => {
             setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
         }
     });
-};
+}
 
 // ── Shared fetch wrapper ──────────────────────────────────────────────────────
 

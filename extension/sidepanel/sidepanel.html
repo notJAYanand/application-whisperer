@@ -35,7 +35,7 @@
             <h2>Your Resume</h2>
             <div class="upload-row">
                 <input type="file" id="resumeFile" accept=".pdf,.txt" hidden>
-                <button class="btn-secondary" onclick="document.getElementById('resumeFile').click()">
+                <button class="btn-secondary" id="uploadResumeBtn">
                     Upload PDF / TXT
                 </button>
                 <span class="hint-inline">or paste below</span>
@@ -67,7 +67,7 @@
         <div id="analyzeResult" class="result-box hidden">
             <div class="result-header">
                 <span>Match Analysis</span>
-                <button class="btn-copy" onclick="copyResult('analyzeResultText')">Copy</button>
+                <button class="btn-copy" data-copy-target="analyzeResultText">Copy</button>
             </div>
             <div id="analyzeResultText" class="result-content"></div>
         </div>
@@ -84,7 +84,7 @@
         <div id="clResult" class="result-box hidden">
             <div class="result-header">
                 <span>Cover Letter</span>
-                <button class="btn-copy" onclick="copyResult('clResultText')">Copy</button>
+                <button class="btn-copy" data-copy-target="clResultText">Copy</button>
             </div>
             <div id="clResultText" class="result-content"></div>
         </div>
@@ -102,7 +102,7 @@
         <div id="bulletsResult" class="result-box hidden">
             <div class="result-header">
                 <span>Rewritten Bullets</span>
-                <button class="btn-copy" onclick="copyResult('bulletsResultText')">Copy</button>
+                <button class="btn-copy" data-copy-target="bulletsResultText">Copy</button>
             </div>
             <div id="bulletsResultText" class="result-content"></div>
         </div>
@@ -119,7 +119,7 @@
         <div id="interviewResult" class="result-box hidden">
             <div class="result-header">
                 <span>Interview Questions</span>
-                <button class="btn-copy" onclick="copyResult('interviewResultText')">Copy</button>
+                <button class="btn-copy" data-copy-target="interviewResultText">Copy</button>
             </div>
             <div id="interviewResultText" class="result-content"></div>
         </div>
@@ -148,3 +148,5 @@
 <script src="sidepanel.js"></script>
 </body>
 </html>
+
+
